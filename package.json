@@ -1,0 +1,24 @@
+{
+  "name": "mochatrade-wallet-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:mobile": "npm run dev --workspace=apps/mobile",
+    "build:web": "npm run build --workspace=apps/web",
+    "build:mobile": "npm run build --workspace=apps/mobile",
+    "lint": "npm run lint --workspaces",
+    "type-check": "npm run type-check --workspaces"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "typescript": "~6.0.3"
+  },
+  "dependencies": {
+    "@expo/router-server": "^58.0.25"
+  }
+}

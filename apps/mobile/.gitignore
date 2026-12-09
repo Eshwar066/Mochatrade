@@ -1,0 +1,52 @@
+# Mobile app .gitignore
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Expo
+.expo/
+expo-env.d.ts
+
+# iOS
+ios/
+*.mobileprovision
+*.pem
+
+# Android
+android/
+*.apk
+*.aab
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+
+# Testing
+coverage/
+
+# Turbo
+.turbo/
+
+# Expo/React Native
+.eslintcache
+.metro/
+watchman/
+
+# Generated files
+*.generated.ts
