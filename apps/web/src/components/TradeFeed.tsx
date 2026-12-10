@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAppStore } from '@mochatrade/core';
@@ -19,12 +19,7 @@ export function TradeFeed() {
     currentProfile,
   } = useAppStore();
 
-  const [showNewOrdersButton, setShowNewOrdersButton] = useState(false);
-  const [newOrdersCount, setNewOrdersCount] = useState(0);
-  const [scrollTop, setScrollTop] = useState(0);
   const scrollRef = useRef<HTMLTableSectionElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const prevTradesLengthRef = useRef(0);
   const hasSyncedMissedTradesRef = useRef(false);
 
   const wallet = useMemo(() => wallets.find(w => w.address === address), [wallets, address]);
@@ -123,54 +118,6 @@ export function TradeFeed() {
     });
   }, [trades, filters]);
 
-  const isAtTop = scrollTop <= 10;
-
-  // Handle new orders from WebSocket: show button if scrolled down, auto-stay at top if at top
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const prevLength = prevTradesLengthRef.current;
-    const currentLength = trades.length;
-
-    if (currentLength > prevLength && prevLength > 0) {
-      const newRows = currentLength - prevLength;
-
-      if (isAtTop) {
-        // User is at top - keep them at top (scrollTop = 0)
-        container.scrollTop = 0;
-        setScrollTop(0);
-      } else {
-        // User scrolled down - show new orders button
-        setNewOrdersCount(prev => prev + newRows);
-        setShowNewOrdersButton(true);
-      }
-    }
-
-    prevTradesLengthRef.current = currentLength;
-  }, [trades.length, isAtTop]);
-
-  const handleScroll = () => {
-    if (!scrollRef.current) return;
-    const { scrollTop: top } = scrollRef.current;
-    setScrollTop(top);
-
-    // Hide button when user scrolls back to top
-    if (top <= 10) {
-      setShowNewOrdersButton(false);
-      setNewOrdersCount(0);
-    }
-  };
-
-  const scrollToTop = () => {
-    const container = containerRef.current;
-    if (container) {
-      container.scrollTop = 0;
-      setScrollTop(0);
-    }
-    setShowNewOrdersButton(false);
-    setNewOrdersCount(0);
-  };
 
   // Subscribe to WebSocket updates
   useEffect(() => {
@@ -277,14 +224,6 @@ export function TradeFeed() {
         )}
       </div>
 
-      {/* New orders banner */}
-      {showNewOrdersButton && (
-        <div className="new-trades-banner" onClick={scrollToTop} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && scrollToTop()}>
-          <span>{newOrdersCount} new order{newOrdersCount !== 1 ? 's' : ''}</span>
-          <span style={{ fontSize: '0.75rem', opacity: 0.8, marginLeft: 'var(--spacing-md)' }}>Click to scroll to top</span>
-        </div>
-      )}
-
       {/* Trade table */}
       <div className="card table-container" style={{ maxHeight: '70vh' }}>
         {isLoading && filteredTrades.length === 0 ? (
@@ -313,7 +252,7 @@ export function TradeFeed() {
             {filters.symbol && <p style={{ fontSize: '0.875rem', marginTop: 'var(--spacing-xs)' }}>Try adjusting your filters</p>}
           </div>
         ) : (
-          <div className="card table-container" style={{ maxHeight: '70vh', overflowY: 'auto', width: '100%' }} onScroll={handleScroll}>
+          <div className="card table-container" style={{ maxHeight: '70vh', overflowY: 'auto', width: '100%' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', tableLayout: 'fixed', minWidth: '100%' }}>
               <thead>
                 <tr style={{ position: 'sticky', top: 0, zIndex: 1, height: '30px', maxHeight: '30px', minHeight: '30px' }}>
@@ -329,7 +268,7 @@ export function TradeFeed() {
                   <th style={{ width: '12%', padding: 'var(--spacing-xs) var(--spacing-sm)', textAlign: 'right', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontSize: '0.7rem', fontWeight: 600, height: '30px', maxHeight: '30px', lineHeight: '30px' }}>Fee</th>
                 </tr>
               </thead>
-              <tbody ref={scrollRef} onScroll={handleScroll}>
+              <tbody ref={scrollRef} >
                 {filteredTrades.map((trade) => (
                   <tr key={trade.id} style={{ height: '30px', maxHeight: '30px', minHeight: '30px', verticalAlign: 'middle' }}>
                     <td style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: 'var(--color-text-secondary)', fontSize: '0.8rem', padding: 'var(--spacing-xs) var(--spacing-sm)', height: '30px', maxHeight: '30px', lineHeight: '30px' }}>
